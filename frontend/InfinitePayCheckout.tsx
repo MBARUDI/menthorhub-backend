@@ -46,9 +46,15 @@ export function PaymentReturn() {
   const [status, setStatus] = useState<'checking' | 'paid' | 'pending'>('checking');
 
   React.useEffect(() => {
-    const orderNsu = localStorage.getItem('infinitepay_order_nsu');
+    const params = new URLSearchParams(window.location.search);
+    const orderNsu = params.get('order_nsu') || localStorage.getItem('infinitepay_order_nsu');
     if (!orderNsu) { setStatus('pending'); return; }
-    fetch(`${BACKEND_URL}/infinitepay/status/${orderNsu}`)
+    // A InfinitePay devolve transaction_nsu e slug na redirect_url;
+    // o backend precisa dos dois para confirmar no /payment_check.
+    const qs = new URLSearchParams();
+    if (params.get('transaction_nsu')) qs.set('transaction_nsu', params.get('transaction_nsu')!);
+    if (params.get('slug')) qs.set('slug', params.get('slug')!);
+    fetch(`${BACKEND_URL}/infinitepay/status/${orderNsu}?${qs.toString()}`)
       .then((r) => r.json())
       .then((d) => setStatus(d.paid ? 'paid' : 'pending'))
       .catch(() => setStatus('pending'));

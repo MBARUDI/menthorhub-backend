@@ -147,10 +147,13 @@ module.exports = function registerInfinitePayRoutes(app, supabase) {
   });
 
   // 3) Status para o frontend consultar após o retorno (redirect)
+  // A InfinitePay exige transaction_nsu e slug (chegam na redirect_url);
+  // só o order_nsu não basta para o /payment_check.
   app.get('/infinitepay/status/:orderNsu', async (req, res) => {
     const { orderNsu } = req.params;
+    const { transaction_nsu: transactionNsu, slug } = req.query || {};
     try {
-      const check = await checkPayment({ orderNsu });
+      const check = await checkPayment({ orderNsu, transactionNsu, slug });
       if (check.paid) {
         const order = await findOrder(supabase, orderNsu);
         if (order?.email) {
