@@ -236,6 +236,9 @@ app.post('/webhooks/mercadopago', async (req, res) => {
     }
 });
 
+// --- ROTAS INFINITEPAY (Checkout Integrado) ---
+require('./infinitepay-routes')(app, supabase);
+
 app.listen(port, () => {
     console.log(`Servidor rodando na porta ${port}`);
 });
