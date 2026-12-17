@@ -53,7 +53,7 @@ async function markOrderPaid(supabase, orderNsu, details) {
   } catch { /* tabela opcional */ }
 }
 
-// Libera o acesso Premium (mesma regra do webhook do Mercado Pago)
+// Libera o acesso Premium no Supabase (idempotente: não libera duas vezes)
 async function releaseAccess(supabase, email) {
   const { data: userData, error: userError } = await supabase
     .from('loginmenthorhubai')
